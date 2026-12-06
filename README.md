@@ -4,13 +4,13 @@
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:8b5cf6,50:ec4899,100:f97316&height=220&section=header&text=CustomDamageNumbers&fontSize=52&fontColor=ffffff&fontAlignY=34&desc=Packet-level%20floating%20damage%20numbers%20%C2%B7%201.17.x%20%E2%86%92%2026.x&descSize=18&descAlignY=55&animation=twinkling" width="100%" alt="CustomDamageNumbers banner"/>
 
 [![Release](https://img.shields.io/github/v/release/PotenFYR-Studios/CustomDamageNumbers?style=for-the-badge&logo=github&logoColor=white&labelColor=1c1e26&color=8b5cf6)](https://github.com/PotenFYR-Studios/CustomDamageNumbers/releases)
-[![Docs](https://img.shields.io/badge/https://docs.potenfyr.in/repo/customdamagenumbers?style=for-the-badge&logo=googlechrome&logoColor=white&labelColor=1c1e26)](https://docs.potenfyr.in/repo/customdamagenumbers)
+[![Docs](https://img.shields.io/badge/Docs-docs.potenfyr.in-8b5cf6?style=for-the-badge&logo=googlechrome&logoColor=white&labelColor=1c1e26)](https://docs.potenfyr.in/repo/customdamagenumbers)
 [![Discord](https://img.shields.io/badge/Discord-Join%20us-5865F2?style=for-the-badge&logo=discord&logoColor=white&labelColor=1c1e26)](https://discord.com/invite/zUaN2FPBec)
 [![GitHub](https://img.shields.io/badge/GitHub-PotenFYR--Studios-181717?style=for-the-badge&logo=github&logoColor=white&labelColor=1c1e26)](https://github.com/PotenFYR-Studios/CustomDamageNumbers)
 [![View](https://komarev.com/ghpvc/?username=PotenFYR-Studios-CustomDamageNumbers&color=ec4899&style=for-the-badge&label=VIEW&labelColor=1c1e26)](https://github.com/PotenFYR-Studios/CustomDamageNumbers)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/PotenFYR-Studios/CustomDamageNumbers/ci.yml?branch=master&style=flat-square&logo=githubactions&label=CI&color=2ea043&labelColor=1c1e26)](https://github.com/PotenFYR-Studios/CustomDamageNumbers/actions/workflows/ci.yml)
-[![license](https://img.shields.io/badge/license-Apache--2.0%20%2B%20Commons%20Clause-8b5cf6.svg?style=flat-square&labelColor=1c1e26)](LICENSE)
+[![license](https://img.shields.io/badge/License-Apache--2.0%20%2B%20Commons%20Clause-8b5cf6.svg?style=flat-square&labelColor=1c1e26)](LICENSE)
 [![versions](https://img.shields.io/badge/Minecraft-1.17.x%20%E2%80%93%2026.x-ec4899.svg?style=flat-square&labelColor=1c1e26)](#-which-jar-do-i-install)
 
 [![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&pause=1200&color=8B5CF6&center=true&vCenter=true&width=800&lines=Packet-level+floating+damage+numbers+%F0%9F%92%A5;No+entities+spawned+%C2%B7+nothing+left+behind;Anchored+to+the+entity+that+took+the+hit;Config-driven+animation+%C2%B7+hit+merging;1.17.x+%E2%86%92+26.x+from+one+codebase)](https://github.com/PotenFYR-Studios/CustomDamageNumbers)
@@ -229,7 +229,19 @@ Found a vulnerability? Please report it privately: see [SECURITY.md](SECURITY.md
 
 ## 📜 License
 
-Licensed under the **Apache License 2.0 with the Commons Clause**: free to run, fork, modify and build on, including on a commercial server; not to be sold as a product. See [LICENSE](LICENSE); the LICENSE file is authoritative. Minecraft and Mojang trademarks belong to Mojang; see [NOTICE.md](NOTICE.md).
+**CustomDamageNumbers** is licensed under the **Apache License 2.0** with the **Commons Clause** condition, kept as two files:
+
+| File | What it holds |
+|:---|:---|
+| [`LICENSE`](LICENSE) | The Apache License 2.0, full and unmodified text |
+| [`COMMONS-CLAUSE`](COMMONS-CLAUSE) | The Commons Clause v1.0 condition that applies on top of it |
+
+- ✅ **Free** to use, study, fork, modify, self-host and redistribute, including commercially and inside larger products or services you build around it.
+- ❌ **Not allowed:** selling CustomDamageNumbers itself, or a product or service whose value derives entirely or substantially from it (paid hosting of CustomDamageNumbers alone included).
+- ❌ Using PotenFYR names, logos or trademarks to imply endorsement (Apache-2.0 §6).
+- 📎 Third-party notices live in [`NOTICE.md`](NOTICE.md).
+
+The two files are the authoritative legal text; this section is a plain-English summary. A longer breakdown lives on the [docs site](https://docs.potenfyr.in/repo/customdamagenumbers/license).
 
 ---
 
@@ -240,17 +252,17 @@ Built by **[PotenFYR Studios](https://github.com/PotenFYR-Studios)** · [potenfy
 ## ⭐ Star History
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=potenfyr-studios/.github,potenfyr-studios/.web,potenfyr-studios/AuthCore,potenfyr-studios/CustomDamageNumbers,potenfyr-studios/Database-Eggs,potenfyr-studios/EchoingDeaths,potenfyr-studios/FYRwall,potenfyr-studios/HBS-Tool,potenfyr-studios/LinkFYR,potenfyr-studios/Minecraft-Eggs,potenfyr-studios/OrbyNode,potenfyr-studios/PteroOps-MCP,potenfyr-studios/Prog-Language-Eggs,potenfyr-studios/Shell-Eggs,potenfyr-studios/VigilFYR,potenfyr-studios/discord-botlists,potenfyr-studios/ojaj,potenfyr-studios/potenfyr-nest,potenfyr-studios/statfyr&type=Date&theme=dark" />
-  <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=potenfyr-studios/.github,potenfyr-studios/.web,potenfyr-studios/AuthCore,potenfyr-studios/CustomDamageNumbers,potenfyr-studios/Database-Eggs,potenfyr-studios/EchoingDeaths,potenfyr-studios/FYRwall,potenfyr-studios/HBS-Tool,potenfyr-studios/LinkFYR,potenfyr-studios/Minecraft-Eggs,potenfyr-studios/OrbyNode,potenfyr-studios/PteroOps-MCP,potenfyr-studios/Prog-Language-Eggs,potenfyr-studios/Shell-Eggs,potenfyr-studios/VigilFYR,potenfyr-studios/discord-botlists,potenfyr-studios/ojaj,potenfyr-studios/potenfyr-nest,potenfyr-studios/statfyr&type=Date" />
-  <img alt="Star history chart for all PotenFYR Studios public repositories" src="https://api.star-history.com/svg?repos=potenfyr-studios/.github,potenfyr-studios/.web,potenfyr-studios/AuthCore,potenfyr-studios/CustomDamageNumbers,potenfyr-studios/Database-Eggs,potenfyr-studios/EchoingDeaths,potenfyr-studios/FYRwall,potenfyr-studios/HBS-Tool,potenfyr-studios/LinkFYR,potenfyr-studios/Minecraft-Eggs,potenfyr-studios/OrbyNode,potenfyr-studios/PteroOps-MCP,potenfyr-studios/Prog-Language-Eggs,potenfyr-studios/Shell-Eggs,potenfyr-studios/VigilFYR,potenfyr-studios/discord-botlists,potenfyr-studios/ojaj,potenfyr-studios/potenfyr-nest,potenfyr-studios/statfyr&type=Date" width="80%" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=PotenFYR-Studios/CustomDamageNumbers&type=Date&theme=dark" />
+  <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=PotenFYR-Studios/CustomDamageNumbers&type=Date" />
+  <img alt="Star history chart for CustomDamageNumbers" src="https://api.star-history.com/svg?repos=PotenFYR-Studios/CustomDamageNumbers&type=Date" width="80%" />
 </picture>
 
-Every public PotenFYR Studios repository on one live chart, served by [star-history.com](https://star-history.com).
+Live star history for **CustomDamageNumbers**, served by [star-history.com](https://star-history.com).
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PotenFYR-Studios/FYRwall/output/github-snake-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PotenFYR-Studios/FYRwall/output/github-snake.svg" />
-  <img alt="Contribution snake animation" src="https://raw.githubusercontent.com/PotenFYR-Studios/FYRwall/output/github-snake.svg" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PotenFYR-Studios/.github/output/github-snake-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PotenFYR-Studios/.github/output/github-snake.svg" />
+  <img alt="Contribution snake animation" src="https://raw.githubusercontent.com/PotenFYR-Studios/.github/output/github-snake.svg" width="100%" />
 </picture>
 
 ---
