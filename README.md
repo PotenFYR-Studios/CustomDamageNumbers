@@ -1,4 +1,6 @@
 <!-- markdownlint-disable -->
+<p align="center"><img src="docs/assets/logo.png" width="88" height="88" alt="CustomDamageNumbers logo"></p>
+
 <div align="center">
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:8b5cf6,50:ec4899,100:f97316&height=220&section=header&text=CustomDamageNumbers&fontSize=52&fontColor=ffffff&fontAlignY=34&desc=Packet-level%20floating%20damage%20numbers%20%C2%B7%201.17.x%20%E2%86%92%2026.x&descSize=18&descAlignY=55&animation=twinkling" width="100%" alt="CustomDamageNumbers banner"/>
@@ -22,6 +24,16 @@
 </div>
 
 ---
+
+<!-- walkthrough -->
+## Visual walkthrough
+
+Illustrated example of two hits from one attacker merging into a single damage indicator within 150 ms.
+
+[![First hit followed by merged damage](docs/assets/walkthrough.gif)](https://docs.potenfyr.in/repo/customdamagenumbers/)
+
+[1. First hit](docs/assets/preview.png) · [2. Merged damage](docs/assets/detail.png) · [Open documentation](https://docs.potenfyr.in/repo/customdamagenumbers/)
+<!-- /walkthrough -->
 
 ## Why CustomDamageNumbers
 

@@ -1,0 +1,1077 @@
+{
+  "$schema": "https://docs.potenfyr.in/docs.schema.json",
+  "category": "Minecraft Tooling",
+  "pages": [
+    {
+      "slug": "overview",
+      "title": "CustomDamageNumbers",
+      "summary": "Animated Minecraft damage indicators with configurable styles and hit merging.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Architecture"
+        },
+        {
+          "type": "architecture",
+          "stages": [
+            "Damage event",
+            "Indicator formatting",
+            "Viewer packets"
+          ]
+        },
+        {
+          "type": "source",
+          "path": "cdn-core/src/main/java/in/potenfyr/cdn/damage/DamageListener.java",
+          "text": "Explore the implementation"
+        },
+        {
+          "type": "heading",
+          "text": "Configuration"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Setting",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "general.enabled",
+              "Control whether indicators are active."
+            ],
+            [
+              "general.view-distance",
+              "Set the maximum distance to a viewer."
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "general:\n  enabled: true\n  debug: false\n  view-distance: 32"
+        },
+        {
+          "type": "source",
+          "path": "cdn-core/src/main/resources/config.yml",
+          "text": "Configuration reference"
+        },
+        {
+          "type": "heading",
+          "text": "Verification"
+        },
+        {
+          "type": "details",
+          "title": "How do I check the result?",
+          "text": "Damage a mob on a test server. Compare what two players see from inside and outside the configured viewing distance."
+        },
+        {
+          "type": "heading",
+          "text": "Workflows"
+        },
+        {
+          "type": "source",
+          "path": ".github/workflows/ci.yml",
+          "text": "CI"
+        },
+        {
+          "type": "source",
+          "path": ".github/workflows/release.yml",
+          "text": "Release"
+        }
+      ]
+    },
+    {
+      "slug": "operator-guide",
+      "title": "Choose and verify a renderer",
+      "summary": "Follow a first run, verify the result and diagnose a common failure in CustomDamageNumbers.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Before you start"
+        },
+        {
+          "type": "paragraph",
+          "text": "Install PacketEvents and one CustomDamageNumbers jar. Use the legacy distribution on 1.17 through 1.20.1 and the modern distribution on supported 1.20.2 and newer servers."
+        },
+        {
+          "type": "heading",
+          "text": "First run"
+        },
+        {
+          "type": "paragraph",
+          "text": "Restart and inspect the active backend. Compare a single hit with repeated hits inside the merge window. Use two viewers at different distances."
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "text": "/cdn version\n/cdn backend\n/cdn stats\n/cdn reload"
+        },
+        {
+          "type": "heading",
+          "text": "Check the result"
+        },
+        {
+          "type": "paragraph",
+          "text": "Edit one style or animation value and reload. Compare the counters before and after an encounter, then check that displays clear when the encounter ends."
+        },
+        {
+          "type": "details",
+          "title": "A player sees no numbers",
+          "text": "Compare /cdn backend and the player's /cdn toggle state. Test on a visible mob in an enabled world and confirm PacketEvents loaded before investigating animation settings."
+        },
+        {
+          "type": "source",
+          "path": "cdn-core/src/main/resources/config.yml",
+          "text": "Configuration reference"
+        }
+      ]
+    },
+    {
+      "slug": "system-design",
+      "title": "Architecture and settings",
+      "summary": "Trace CustomDamageNumbers through its implementation and identify the settings that change the result.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "How the parts fit together"
+        },
+        {
+          "type": "architecture",
+          "stages": [
+            "Damage listener",
+            "Merge window",
+            "Display backend",
+            "Viewer packets"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The listener turns damage events into display requests. The merge policy can combine nearby hits into one value. The active renderer determines which animation features are available. A player preference can hide displays without stopping damage events."
+        },
+        {
+          "type": "heading",
+          "text": "Settings and behavior"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Control",
+            "What to check"
+          ],
+          "rows": [
+            [
+              "general.view-distance",
+              "Set how far a viewer may be from the event."
+            ],
+            [
+              "general.ignore-armor-stands",
+              "Exclude decorative entities from tests."
+            ],
+            [
+              "merge-system.merge-window-ms",
+              "Compare separate hits outside this interval with a burst inside it."
+            ],
+            [
+              "general.max-active-displays",
+              "Bound active display count under heavy load."
+            ],
+            [
+              "general.default-view-enabled",
+              "Default preference for players without a saved choice."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Implementation map"
+        },
+        {
+          "type": "source",
+          "text": "Damage event handling",
+          "path": "cdn-core/src/main/java/in/potenfyr/cdn/damage/DamageListener.java"
+        },
+        {
+          "type": "source",
+          "text": "Public API module",
+          "path": "cdn-api/build.gradle.kts"
+        },
+        {
+          "type": "source",
+          "text": "Modern distribution",
+          "path": "cdn-modern/build.gradle.kts"
+        },
+        {
+          "type": "source",
+          "text": "Legacy dependencies and commands",
+          "path": "cdn-legacy/src/main/resources/plugin.yml"
+        }
+      ]
+    },
+    {
+      "slug": "variable-catalog",
+      "title": "Configuration reference",
+      "summary": "Inspect the settings in cdn-core/src/main/resources/config.yml by section. These are the checked-in examples, not the active configuration of a running server.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Compare these values with the file shipped on this branch before editing your deployment. Lists are summarized by length. Check the original file for ordering and nested entries."
+        },
+        {
+          "type": "source",
+          "text": "Open the complete configuration",
+          "path": "cdn-core/src/main/resources/config.yml"
+        },
+        {
+          "type": "heading",
+          "text": "general"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "general.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "general.debug",
+              "boolean",
+              "false"
+            ],
+            [
+              "general.banner",
+              "boolean",
+              "true"
+            ],
+            [
+              "general.view-distance",
+              "number",
+              "32"
+            ],
+            [
+              "general.disabled-worlds",
+              "List",
+              "1 entries"
+            ],
+            [
+              "general.ignore-invisible-entities",
+              "boolean",
+              "true"
+            ],
+            [
+              "general.ignore-armor-stands",
+              "boolean",
+              "true"
+            ],
+            [
+              "general.ignore-npcs",
+              "boolean",
+              "true"
+            ],
+            [
+              "general.entities.mobs",
+              "boolean",
+              "true"
+            ],
+            [
+              "general.entities.players",
+              "boolean",
+              "true"
+            ],
+            [
+              "general.entities.animals",
+              "boolean",
+              "true"
+            ],
+            [
+              "general.self-damage",
+              "boolean",
+              "true"
+            ],
+            [
+              "general.nearby-viewers-only",
+              "boolean",
+              "true"
+            ],
+            [
+              "general.max-active-displays",
+              "number",
+              "2000"
+            ],
+            [
+              "general.cleanup-orphans",
+              "boolean",
+              "true"
+            ],
+            [
+              "general.default-view-enabled",
+              "boolean",
+              "true"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "animation"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "animation.preset",
+              "string",
+              "default"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "merge-system"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "merge-system.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "merge-system.merge-window-ms",
+              "number",
+              "150"
+            ],
+            [
+              "merge-system.max-merged-damage",
+              "number",
+              "9999"
+            ],
+            [
+              "merge-system.same-attacker-only",
+              "boolean",
+              "true"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "critical-hits"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "critical-hits.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "critical-hits.scale-multiplier",
+              "number",
+              "1.5"
+            ],
+            [
+              "critical-hits.sound",
+              "boolean",
+              "true"
+            ],
+            [
+              "critical-hits.sound-type",
+              "string",
+              "entity.player.attack.crit"
+            ],
+            [
+              "critical-hits.volume",
+              "number",
+              "1"
+            ],
+            [
+              "critical-hits.pitch",
+              "number",
+              "1.2"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "styles"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "styles.normal.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "styles.normal.format",
+              "string",
+              "{damage}"
+            ],
+            [
+              "styles.normal.color",
+              "string",
+              "#FFFFFF"
+            ],
+            [
+              "styles.normal.bold",
+              "boolean",
+              "true"
+            ],
+            [
+              "styles.normal.italic",
+              "boolean",
+              "false"
+            ],
+            [
+              "styles.normal.shadow",
+              "boolean",
+              "true"
+            ],
+            [
+              "styles.critical.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "styles.critical.format",
+              "string",
+              "✧ {damage}"
+            ],
+            [
+              "styles.critical.color",
+              "string",
+              "#FF3333"
+            ],
+            [
+              "styles.critical.bold",
+              "boolean",
+              "true"
+            ],
+            [
+              "styles.critical.italic",
+              "boolean",
+              "false"
+            ],
+            [
+              "styles.critical.shadow",
+              "boolean",
+              "true"
+            ],
+            [
+              "styles.fire.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "styles.fire.format",
+              "string",
+              "🔥 {damage}"
+            ],
+            [
+              "styles.fire.color",
+              "string",
+              "#FF9900"
+            ],
+            [
+              "styles.fire.bold",
+              "boolean",
+              "true"
+            ],
+            [
+              "styles.fire.italic",
+              "boolean",
+              "false"
+            ],
+            [
+              "styles.fire.shadow",
+              "boolean",
+              "true"
+            ],
+            [
+              "styles.poison.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "styles.poison.format",
+              "string",
+              "☠ {damage}"
+            ],
+            [
+              "styles.poison.color",
+              "string",
+              "#00FF66"
+            ],
+            [
+              "styles.poison.bold",
+              "boolean",
+              "true"
+            ],
+            [
+              "styles.poison.italic",
+              "boolean",
+              "false"
+            ],
+            [
+              "styles.poison.shadow",
+              "boolean",
+              "true"
+            ],
+            [
+              "styles.magic.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "styles.magic.format",
+              "string",
+              "✦ {damage}"
+            ],
+            [
+              "styles.magic.color",
+              "string",
+              "#CC66FF"
+            ],
+            [
+              "styles.magic.bold",
+              "boolean",
+              "true"
+            ],
+            [
+              "styles.magic.italic",
+              "boolean",
+              "false"
+            ],
+            [
+              "styles.magic.shadow",
+              "boolean",
+              "true"
+            ],
+            [
+              "styles.explosion.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "styles.explosion.format",
+              "string",
+              "💥 {damage}"
+            ],
+            [
+              "styles.explosion.color",
+              "string",
+              "#FFFF00"
+            ],
+            [
+              "styles.explosion.bold",
+              "boolean",
+              "true"
+            ],
+            [
+              "styles.explosion.italic",
+              "boolean",
+              "false"
+            ],
+            [
+              "styles.explosion.shadow",
+              "boolean",
+              "true"
+            ],
+            [
+              "styles.healing.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "styles.healing.format",
+              "string",
+              "+{damage}"
+            ],
+            [
+              "styles.healing.color",
+              "string",
+              "#00FF99"
+            ],
+            [
+              "styles.healing.bold",
+              "boolean",
+              "true"
+            ],
+            [
+              "styles.healing.italic",
+              "boolean",
+              "false"
+            ],
+            [
+              "styles.healing.shadow",
+              "boolean",
+              "true"
+            ],
+            [
+              "styles.fall.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "styles.fall.format",
+              "string",
+              "{damage}"
+            ],
+            [
+              "styles.fall.color",
+              "string",
+              "#AAAAAA"
+            ],
+            [
+              "styles.fall.bold",
+              "boolean",
+              "true"
+            ],
+            [
+              "styles.fall.italic",
+              "boolean",
+              "false"
+            ],
+            [
+              "styles.fall.shadow",
+              "boolean",
+              "true"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "style-profiles"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "style-profiles.fortnite.critical.format",
+              "string",
+              "{damage}"
+            ],
+            [
+              "style-profiles.fortnite.critical.color",
+              "string",
+              "#FFFF00"
+            ],
+            [
+              "style-profiles.mmo.normal.format",
+              "string",
+              "{damage} DMG"
+            ],
+            [
+              "style-profiles.mmo.critical.format",
+              "string",
+              "{damage} CRIT"
+            ],
+            [
+              "style-profiles.mmo.critical.color",
+              "string",
+              "#FF5555"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "particles"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "particles.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "particles.critical.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "particles.critical.particle",
+              "string",
+              "CRIT"
+            ],
+            [
+              "particles.critical.amount",
+              "number",
+              "8"
+            ],
+            [
+              "particles.fire.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "particles.fire.particle",
+              "string",
+              "FLAME"
+            ],
+            [
+              "particles.fire.amount",
+              "number",
+              "6"
+            ],
+            [
+              "particles.poison.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "particles.poison.particle",
+              "string",
+              "SPELL_MOB"
+            ],
+            [
+              "particles.poison.amount",
+              "number",
+              "5"
+            ],
+            [
+              "particles.magic.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "particles.magic.particle",
+              "string",
+              "ENCHANT"
+            ],
+            [
+              "particles.magic.amount",
+              "number",
+              "6"
+            ],
+            [
+              "particles.explosion.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "particles.explosion.particle",
+              "string",
+              "EXPLOSION_NORMAL"
+            ],
+            [
+              "particles.explosion.amount",
+              "number",
+              "6"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "performance"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "performance.animation-interval",
+              "number",
+              "1"
+            ],
+            [
+              "performance.max-per-player",
+              "number",
+              "50"
+            ],
+            [
+              "performance.distance-culling",
+              "boolean",
+              "true"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "integrations"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "integrations.luckperms",
+              "boolean",
+              "true"
+            ],
+            [
+              "integrations.placeholderapi",
+              "boolean",
+              "true"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "permissions"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "permissions.require-view-permission",
+              "boolean",
+              "false"
+            ],
+            [
+              "permissions.view-permission",
+              "string",
+              "cdn.view"
+            ],
+            [
+              "permissions.style-permissions",
+              "boolean",
+              "true"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "advanced"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "advanced.remove-on-death",
+              "boolean",
+              "true"
+            ],
+            [
+              "advanced.ignore-zero-damage",
+              "boolean",
+              "true"
+            ],
+            [
+              "advanced.packet-debug",
+              "boolean",
+              "false"
+            ],
+            [
+              "advanced.debug-log-limit",
+              "number",
+              "256"
+            ],
+            [
+              "advanced.folia-mode",
+              "string",
+              "auto"
+            ],
+            [
+              "advanced.metrics",
+              "boolean",
+              "false"
+            ],
+            [
+              "advanced.metrics-id",
+              "number",
+              "0"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "delivery-guide",
+      "title": "Tests and delivery",
+      "summary": "Run local checks and understand how changes to CustomDamageNumbers reach users.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Local checks"
+        },
+        {
+          "type": "paragraph",
+          "text": "Run from the repository root in a clean checkout with the project toolchain installed."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "./gradlew build --no-daemon"
+        },
+        {
+          "type": "paragraph",
+          "text": "Run the Gradle build and compare the legacy and modern artifacts. Verify API spawn resolution and the renderer behavior on the oldest supported server you distribute."
+        },
+        {
+          "type": "source",
+          "text": "Inspect the check or its implementation",
+          "path": "cdn-core/src/test/java/in/potenfyr/cdn/api/impl/ApiSpawnResolutionTest.java"
+        },
+        {
+          "type": "heading",
+          "text": "Automation triggers"
+        },
+        {
+          "type": "paragraph",
+          "text": "A master push can replace the assets on the current plugin release even when the general CI workflow ignores documentation. Compare modern and legacy jars before treating a release as complete."
+        },
+        {
+          "type": "source",
+          "text": "CI",
+          "path": ".github/workflows/ci.yml"
+        },
+        {
+          "type": "paragraph",
+          "text": "Triggered by push (branches master / paths-ignore docs/**, **.md) · pull request · workflow dispatch."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Job",
+            "Requires",
+            "Selected steps or reusable workflow"
+          ],
+          "rows": [
+            [
+              "build",
+              "No prerequisite job",
+              "Build and test / Check both jars were produced / Upload jars"
+            ]
+          ]
+        },
+        {
+          "type": "source",
+          "text": "Release",
+          "path": ".github/workflows/release.yml"
+        },
+        {
+          "type": "paragraph",
+          "text": "Triggered by push (branches master) · workflow dispatch."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Job",
+            "Requires",
+            "Selected steps or reusable workflow"
+          ],
+          "rows": [
+            [
+              "release",
+              "No prerequisite job",
+              "Merge the changelog into the release notes / Create or update the release / Summary"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Inspect a run"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Actions and match the branch and commit to the change you are checking.",
+            "Inspect the first failed job and its prerequisites. A skipped job may have a branch filter or a failed dependency.",
+            "For published artifacts, compare the revision and filename with the release or deployment record before distributing it."
+          ]
+        },
+        {
+          "type": "link",
+          "text": "View workflow runs",
+          "href": "https://github.com/PotenFYR-Studios/CustomDamageNumbers/actions"
+        },
+        {
+          "type": "link",
+          "text": "Browse release history",
+          "href": "https://github.com/PotenFYR-Studios/CustomDamageNumbers/releases"
+        }
+      ]
+    },
+    {
+      "slug": "walkthrough",
+      "title": "CustomDamageNumbers walkthrough",
+      "summary": "Illustrated example of two hits from one attacker merging into a single damage indicator within 150 ms.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "First hit"
+        },
+        {
+          "type": "paragraph",
+          "text": "The first hit displays a floating number above the target. The illustrated normal style displays the damage value."
+        },
+        {
+          "type": "image",
+          "src": "assets/preview.png",
+          "alt": "CustomDamageNumbers · First hit"
+        },
+        {
+          "type": "heading",
+          "text": "Merged damage"
+        },
+        {
+          "type": "paragraph",
+          "text": "A second hit from the same attacker lands 100 ms later. With the 150 ms merge window enabled, the value changes from 4 to 7."
+        },
+        {
+          "type": "image",
+          "src": "assets/detail.png",
+          "alt": "CustomDamageNumbers · Merged damage"
+        }
+      ]
+    }
+  ],
+  "logo": "assets/logo.png"
+}
