@@ -1071,6 +1071,1053 @@
           "alt": "CustomDamageNumbers · Merged damage"
         }
       ]
+    },
+    {
+      "slug": "documentation",
+      "title": "Documentation",
+      "summary": "What CustomDamageNumbers is and the promise it keeps.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Introduction"
+        },
+        {
+          "type": "paragraph",
+          "text": "What CustomDamageNumbers is and the promise it keeps."
+        },
+        {
+          "type": "paragraph",
+          "text": "CustomDamageNumbers draws floating damage numbers with packets. Nothing is spawned into the world: every number is a client-side display entity sent straight over the protocol, positioned above the entity that took the hit. Remove the plugin and there is nothing left behind - no orphaned armour stands, no entity count drift."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Packet-only rendering. Real entities are never spawned, so nothing can leak into the world.",
+            "Anchored to the victim: the number follows the damaged entity as it moves, with configurable smoothing.",
+            "Config-driven animation: rise, fall, scale, fade, bounce, orbit and spawn spread are per-tick values in config.yml.",
+            "Hit merging, so a flurry of hits grows one number instead of stacking twelve.",
+            "Players choose: /cdn toggle switches numbers off for that player alone.",
+            "Two jars, one codebase: 1.17.x through 26.x on Spigot, Paper, Purpur, Folia and their forks."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Info The only hard dependency is PacketEvents, the library that carries the protocol traffic for every supported version."
+        },
+        {
+          "type": "heading",
+          "text": "Installation"
+        },
+        {
+          "type": "paragraph",
+          "text": "Requirements and the two-minute install."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Requirement",
+            "Minimum",
+            "Notes"
+          ],
+          "rows": [
+            [
+              "Server",
+              "1.17.1",
+              "Spigot, Paper, Purpur, Pufferfish, Folia and forks"
+            ],
+            [
+              "Java",
+              "17",
+              "the jars are Java 17 bytecode"
+            ],
+            [
+              "PacketEvents",
+              "2.14",
+              "the one hard dependency"
+            ],
+            [
+              "LuckPerms",
+              "optional",
+              "style profiles and permission routing"
+            ],
+            [
+              "PlaceholderAPI",
+              "optional",
+              "damage placeholders in other plugins"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "install"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "plugins/ PacketEvents-2.14.0.jar CustomDamageNumbers-1.0.0.jar # or the Legacy jar, see the next section # then restart, and check the console banner\n/cdn version"
+        },
+        {
+          "type": "paragraph",
+          "text": "Note The modern jar refuses to enable on a server older than 1.20.2 and tells you to use the Legacy jar. That is deliberate: a silent no-op is worse than a clear refusal."
+        },
+        {
+          "type": "heading",
+          "text": "Which jar do I install?"
+        },
+        {
+          "type": "paragraph",
+          "text": "The one choice that matters: modern or legacy renderer."
+        },
+        {
+          "type": "paragraph",
+          "text": "Minecraft only gained the text display entity in 1.19.4, and only let plugins position it per-entity from 1.20.2. Older servers get an armour stand nametag instead. The two renderers are the same plugin with the same config; they differ in what the client can be asked to do."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Jar",
+            "Server versions",
+            "Renderer",
+            "Fade / scale"
+          ],
+          "rows": [
+            [
+              "CustomDamageNumbers-1.0.0.jar",
+              "1.20.2 - 26.x",
+              "TextDisplay (packet)",
+              "yes"
+            ],
+            [
+              "CustomDamageNumbers-Legacy-1.0.0.jar",
+              "1.17.x - 1.20.1",
+              "armour stand nametag (packet)",
+              "position only"
+            ]
+          ]
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Modern jar on a modern server: the full animation, including fade-out and per-entity scaling.",
+            "Legacy jar on an older server: rise, fall, follow and drift animate; fade-out and scale are ignored, and the startup log says so.",
+            "The legacy jar also runs on modern servers, but the modern jar is better there."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Tip Run /cdn backend on a live server to see the active renderer and what it supports - no guessing from jar names."
+        },
+        {
+          "type": "heading",
+          "text": "Commands"
+        },
+        {
+          "type": "paragraph",
+          "text": "The full /cdn surface."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Command",
+            "What it does",
+            "Permission"
+          ],
+          "rows": [
+            [
+              "/cdn help",
+              "Framed command list, filtered to what you may use",
+              "-"
+            ],
+            [
+              "/cdn version",
+              "Plugin, renderer and server version panel",
+              "-"
+            ],
+            [
+              "/cdn backend",
+              "Active renderer and its capabilities",
+              "-"
+            ],
+            [
+              "/cdn stats",
+              "Live counters, viewer slots, tick cost",
+              "cdn.stats"
+            ],
+            [
+              "/cdn toggle [on|off] [player]",
+              "Turn damage numbers on or off for yourself or another player",
+              "cdn.toggle / cdn.toggle.others"
+            ],
+            [
+              "/cdn style [player] <profile|default>",
+              "Pick a style profile",
+              "cdn.style / cdn.style.others"
+            ],
+            [
+              "/cdn test [type] [amount]",
+              "Spawn a test display, no damage needed",
+              "cdn.test"
+            ],
+            [
+              "/cdn clear [player|all]",
+              "Remove live displays immediately",
+              "cdn.clear"
+            ],
+            [
+              "/cdn reload [config|messages|all]",
+              "Reload configuration and/or messages",
+              "cdn.reload"
+            ],
+            [
+              "/cdn debug [on|off]",
+              "Verbose logging",
+              "cdn.debug"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The alias /damagedisplay points at the same command. The legacy jar also answers to /damage; the modern jar leaves that one to vanilla, which gained its own /damage command in 1.20.5. Every panel adapts to where it is run: players get the box-drawing frame, the console and RCON get an ASCII frame with colour codes stripped."
+        },
+        {
+          "type": "heading",
+          "text": "Permissions"
+        },
+        {
+          "type": "paragraph",
+          "text": "Who may do what."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Permission",
+            "Default",
+            "Grants"
+          ],
+          "rows": [
+            [
+              "cdn.view",
+              "true",
+              "see damage numbers (enforced only when require-view-permission is true)"
+            ],
+            [
+              "cdn.toggle",
+              "true",
+              "toggle your own numbers"
+            ],
+            [
+              "cdn.toggle.others",
+              "op",
+              "toggle another player"
+            ],
+            [
+              "cdn.style",
+              "true",
+              "choose your own style profile"
+            ],
+            [
+              "cdn.style.others",
+              "op",
+              "set another player style"
+            ],
+            [
+              "cdn.style.fortnite",
+              "true",
+              "the Fortnite style profile"
+            ],
+            [
+              "cdn.style.mmo",
+              "false",
+              "the MMO style profile"
+            ],
+            [
+              "cdn.test",
+              "op",
+              "spawn test displays"
+            ],
+            [
+              "cdn.clear",
+              "op",
+              "clear live displays"
+            ],
+            [
+              "cdn.stats",
+              "op",
+              "read the statistics panel"
+            ],
+            [
+              "cdn.reload",
+              "op",
+              "reload config and messages"
+            ],
+            [
+              "cdn.debug",
+              "op",
+              "toggle debug logging"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Tip With LuckPerms installed, the cdn.style.* permissions are read per player, so a rank can hand out a style profile without touching config.yml."
+        },
+        {
+          "type": "heading",
+          "text": "Configuration"
+        },
+        {
+          "type": "paragraph",
+          "text": "config.yml, section by section."
+        },
+        {
+          "type": "heading",
+          "text": "general",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "config.yml (excerpt)"
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "general: enabled: true # master switch debug: false # /cdn debug toggles this live banner: true # ASCII banner on startup view-distance: 32 # max distance a player receives numbers from disabled-worlds: [example_world] ignore-invisible-entities: true ignore-armor-stands: true ignore-npcs: true entities: mobs: true players: true animals: true self-damage: true nearby-viewers-only: true max-active-displays: 2000 # flood protection for mob farms cleanup-orphans: true # drop displays whose viewers all left default-view-enabled: true # what a player sees before /cdn toggle"
+        },
+        {
+          "type": "heading",
+          "text": "animation",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "config.yml (excerpt)"
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "animation: # Which animation preset from presets.yml to use: # default | subtle | explosive | orbit preset: default # Any key below overrides that single value of the chosen preset. # Comment a line out to fall back to the preset's value. #duration-ticks: 30 # total lifetime (20 ticks = 1s) #rise-ticks: 10 # ticks rising before the sink starts #vertical-speed: 0.08 # blocks per tick while rising #horizontal-randomness: 0.20 #scale-animation: true #start-scale: 1.3 #end-scale: 0.8 #fade-out: true # modern jar only #fade-start: 0.6 # progress point (0-1) where fading begins #bounce: true #bounce-strength: 0.35 #rotation: false #rotation-speed: 0.10 #follow-entity: true # stay attached to the victim #follow-smoothing: 0.35 # 0 = snap every tick, higher = softer lag # Where the number sits, relative to the entity's feet. #position: # x: 0.0 # y: 1.8 # z: 0.0 # Random spawn offset so stacked hits stay readable. #offset: # random: true # spread: 0.20"
+        },
+        {
+          "type": "paragraph",
+          "text": "presets.yml (excerpt)"
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "# Each preset supports the movement options above plus position and offset.\n# Add your own presets as new top-level sections and select them by name. default: duration-ticks: 30 rise-ticks: 10 vertical-speed: 0.08 bounce: true bounce-strength: 0.35 follow-entity: true follow-smoothing: 0.35 position: x: 0.0 y: 1.8 z: 0.0 offset: random: true spread: 0.20 explosive: duration-ticks: 45 vertical-speed: 0.14 start-scale: 1.8 bounce-strength: 0.6 follow-entity: false position: x: 0.0 y: 1.4 z: 0.0 offset: random: true spread: 0.50"
+        },
+        {
+          "type": "paragraph",
+          "text": "Info Upgrading from an older config with all animation keys uncommented? Those values then win over the preset - comment out the lines you want the preset to control."
+        },
+        {
+          "type": "heading",
+          "text": "merging, criticals, styles, particles",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "config.yml (excerpt)"
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "merge-system: enabled: true merge-window-ms: 150 # a follow-up hit inside this window grows the number max-merged-damage: 9999 same-attacker-only: true critical-hits: enabled: true scale-multiplier: 1.5 sound: true sound-type: entity.player.attack.crit # vanilla keys and Bukkit-style names both work volume: 1.0 pitch: 1.2 styles: normal: { enabled: true, format: \"{damage}\", color: \"#FFFFFF\", bold: true, shadow: true } critical: { enabled: true, format: \"✧ {damage}\", color: \"#FF3333\", bold: true, shadow: true } fire: { enabled: true, format: \"🔥 {damage}\", color: \"#FF9900\", bold: true, shadow: true } healing: { enabled: true, format: \"+{damage}\", color: \"#00FF99\", bold: true, shadow: true } style-profiles: fortnite: critical: { format: \"{damage}\", color: \"#FFFF00\" } mmo: normal: { format: \"{damage} DMG\" } critical: { format: \"{damage} CRIT\", color: \"#FF5555\" } particles: enabled: true critical: { enabled: true, particle: CRIT, amount: 8 } fire: { enabled: true, particle: FLAME, amount: 6 } poison: { enabled: true, particle: SPELL_MOB, amount: 5 }"
+        },
+        {
+          "type": "heading",
+          "text": "performance, integrations, permissions, advanced",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "config.yml (excerpt)"
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "performance: animation-interval: 1 # ticks between steps; 1 is smoothest max-per-player: 50 # simultaneous displays per player distance-culling: true # detach viewers that walk out of range integrations: luckperms: true placeholderapi: true permissions: require-view-permission: false view-permission: \"cdn.view\" style-permissions: true advanced: remove-on-death: true # killing blows flash instead of full animation ignore-zero-damage: true packet-debug: false # TextDisplay metadata dump, bounded debug-log-limit: 256 folia-mode: auto # auto | true | false metrics: false # bStats is off unless you enable it metrics-id: 0"
+        },
+        {
+          "type": "paragraph",
+          "text": "Info Every value is read on reload: /cdn reload applies changes live, without a restart."
+        },
+        {
+          "type": "heading",
+          "text": "the developer API",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Other plugins can spawn damage numbers with their own text, style and animation, restyle or cancel everything the plugin renders, and manage per-player state. Add the cdn-api artifact as a compile-only dependency and softdepend on CustomDamageNumbers."
+        },
+        {
+          "type": "paragraph",
+          "text": "Spawning a number from your plugin"
+        },
+        {
+          "type": "code",
+          "language": "java",
+          "text": "CustomDamageNumbersApi api = CustomDamageNumbersApi.get().orElse(null);\nif (api != null) { api.spawn(api.numberBuilder() .at(victim) // or .at(location) for a fixed anchor .value(42.5) .type(\"fire\") // styles.<key>; .format(...) overrides it .format(\"<gold>✦ {damage}\") // MiniMessage or legacy & codes .preset(\"explosive\") // animation preset from presets.yml .critical(true)); // crit scale, particles and sound\n}"
+        },
+        {
+          "type": "paragraph",
+          "text": "Restyling every number the plugin renders"
+        },
+        {
+          "type": "code",
+          "language": "java",
+          "text": "@EventHandler\npublic void onNumber(DamageNumberSpawnEvent event) { if (event.getTypeKey().equals(\"fire\")) { event.setFormat(\"<dark_red>🔥 {damage}\"); } if (event.getAttacker() != null && event.getAttacker().hasPermission(\"myplugin.double\")) { event.setValue(event.getValue() * 2); }\n}"
+        },
+        {
+          "type": "paragraph",
+          "text": "Info Build it: ./gradlew :cdn-api:publishToMavenLocal puts in.potenfyr:cdn-api:1.0.0 into your local Maven repository. Every builder option is optional - unspecified values fall back to config.yml, a preset overrides those per key, explicit settings win over everything. The API must be used on the main thread."
+        },
+        {
+          "type": "heading",
+          "text": "How the animation works"
+        },
+        {
+          "type": "paragraph",
+          "text": "The number belongs to the entity, not to a fixed spot."
+        },
+        {
+          "type": "paragraph",
+          "text": "Each number is anchored above the victim and re-positioned every animation step, so a mob knocked backwards drags its number with it. The position is the anchor, plus the rise/fall curve for the current tick, plus that number’s spawn offset. follow-smoothing blends the anchor toward the entity instead of snapping, which removes the jitter you get when a target moves fast."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Rise: vertical-speed blocks per tick for rise-ticks ticks, peaking at vertical-speed × rise-ticks.",
+            "Fall: after the peak the number sinks for the remaining ticks.",
+            "Bounce: an optional damped bounce layered on the rise (bounce-strength).",
+            "Scale: start-scale to end-scale across the lifetime, folded with the critical multiplier.",
+            "Fade: after fade-start of the lifetime, opacity ramps to zero (modern jar).",
+            "Orbit: rotation makes the number circle the anchor instead of drifting in a line."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "the curve, in ticks (defaults)"
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "text": "tick 0 | start at anchor-height, scale 1.3\ntick 5 | rising, near full opacity\ntick 10 | peak: 0.8 blocks above the anchor\ntick 15 | sinking, scale shrinking\ntick 20 | past fade-start 0.6, fading out\ntick 29 | last frame, then the display is destroyed"
+        },
+        {
+          "type": "paragraph",
+          "text": "Tip A killing blow (remove-on-death: true) flashes the number briefly instead of playing the full curve - a 30-tick animation on a corpse reads as a bug to players."
+        },
+        {
+          "type": "heading",
+          "text": "Hit merging"
+        },
+        {
+          "type": "paragraph",
+          "text": "Ten hits, one number that grows."
+        },
+        {
+          "type": "paragraph",
+          "text": "When the same attacker hits the same victim twice inside merge-window-ms, the second hit is folded into the live number instead of spawning a new one. The merged total is what players read, capped by max-merged-damage."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Setting",
+            "Default",
+            "Effect"
+          ],
+          "rows": [
+            [
+              "merge-system.enabled",
+              "true",
+              "turn merging off entirely"
+            ],
+            [
+              "merge-window-ms",
+              "150",
+              "how long after a hit a follow-up still merges"
+            ],
+            [
+              "max-merged-damage",
+              "9999",
+              "cap for the accumulated value"
+            ],
+            [
+              "same-attacker-only",
+              "true",
+              "a second attacker starts its own number"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Player control"
+        },
+        {
+          "type": "paragraph",
+          "text": "Players decide what they see."
+        },
+        {
+          "type": "paragraph",
+          "text": "Damage numbers are cosmetic, so a player who finds them noisy should not have to ask an admin. /cdn toggle switches them off for that player alone and persists across restarts; /cdn style picks a profile when several are available."
+        },
+        {
+          "type": "paragraph",
+          "text": "from the player side"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "/cdn toggle # flip your own numbers on/off\n/cdn toggle off # unambiguous\n/cdn style mmo # switch profile (if you may use it)\n/cdn style default # back to styles.normal"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "default-view-enabled decides what a player sees before they ever run the command.",
+            "cdn.view is enforced only when permissions.require-view-permission is true.",
+            "An opt-out survives restarts, and the statistics panel counts how many players have opted out."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Performance and memory"
+        },
+        {
+          "type": "paragraph",
+          "text": "What the audit found, and why nothing grows unbounded."
+        },
+        {
+          "type": "paragraph",
+          "text": "The 1.0.0 audit looked for the two ways a display plugin leaks: registry maps that keys never leave, and viewers that are tracked but never detached. Both are bounded now."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Displays live in a bounded structure with an explicit destroy path on death, /cdn clear and shutdown.",
+            "Viewer slots are reference-counted per player: a player who leaves is dropped from every display they were watching.",
+            "distance-culling detaches viewers that walk out of view-distance mid-animation.",
+            "max-active-displays caps the whole server; max-per-player caps one player.",
+            "The packet debug listener tracks at most debug-log-limit entity ids and forgets destroyed ones (it was an unbounded set before)."
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Counter",
+            "Where to read it",
+            "Healthy value"
+          ],
+          "rows": [
+            [
+              "Active displays",
+              "/cdn stats",
+              "falls back to 0 when nothing is happening"
+            ],
+            [
+              "Viewer slots",
+              "/cdn stats",
+              "grows with players, drops when they leave"
+            ],
+            [
+              "Merge entries",
+              "/cdn stats",
+              "bounded by the active numbers"
+            ],
+            [
+              "Tick cost",
+              "/cdn stats",
+              "a fraction of a millisecond; the panel shows avg and worst"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Tip If tick cost climbs, raise performance.animation-interval to 2 (numbers step every other tick) before lowering max-active-displays; the animation reads the same."
+        },
+        {
+          "type": "heading",
+          "text": "Compatibility"
+        },
+        {
+          "type": "paragraph",
+          "text": "Versions, server types and the plugins around them."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Server",
+            "Jar",
+            "Status"
+          ],
+          "rows": [
+            [
+              "1.17.x - 1.19.x",
+              "Legacy",
+              "verified: spawn, animate, follow, destroy"
+            ],
+            [
+              "1.20.1",
+              "Legacy",
+              "verified"
+            ],
+            [
+              "1.20.2 - 1.21.x",
+              "Modern",
+              "verified, including fade and scale"
+            ],
+            [
+              "26.x (Paper)",
+              "Modern",
+              "verified; older clients connect through ViaVersion"
+            ],
+            [
+              "Folia",
+              "either",
+              "folia-mode: auto selects the region scheduler"
+            ]
+          ]
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Compiled against the oldest supported API, so no Paper-only class can leak into the jar.",
+            "PacketEvents carries the protocol work, so one code path serves every version.",
+            "ViaVersion, ViaBackwards, ViaRewind, Geyser, ProtocolLib and ProtocolSupport are soft dependencies: detected, never required.",
+            "1.16.x is out of reach: Paper 1.16.5 refuses to run on Java 17, and the jars are Java 17 bytecode."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "API Reference"
+        },
+        {
+          "type": "paragraph",
+          "text": "Everything a script or another plugin can reach."
+        },
+        {
+          "type": "heading",
+          "text": "Commands",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "the complete surface"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "/cdn help\n/cdn version\n/cdn backend\n/cdn stats\n/cdn toggle [on|off] [player]\n/cdn style [player] <profile|default>\n/cdn test [type] [amount]\n/cdn clear [player|all]\n/cdn reload [config|messages|all]\n/cdn debug [on|off]"
+        },
+        {
+          "type": "heading",
+          "text": "Config keys",
+          "level": 3
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Key",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "general.enabled",
+              "boolean",
+              "master switch"
+            ],
+            [
+              "general.view-distance",
+              "number",
+              "receive radius in blocks"
+            ],
+            [
+              "general.max-active-displays",
+              "number",
+              "server-wide cap"
+            ],
+            [
+              "general.default-view-enabled",
+              "boolean",
+              "state before /cdn toggle"
+            ],
+            [
+              "animation.*",
+              "mixed",
+              "lifetime, curve, scale, fade, follow"
+            ],
+            [
+              "merge-system.*",
+              "mixed",
+              "hit merging window and cap"
+            ],
+            [
+              "styles.<type>.*",
+              "mixed",
+              "format, colour, bold, italic, shadow"
+            ],
+            [
+              "style-profiles.<name>.*",
+              "mixed",
+              "per-profile style overrides"
+            ],
+            [
+              "performance.animation-interval",
+              "number",
+              "ticks between animation steps"
+            ],
+            [
+              "permissions.require-view-permission",
+              "boolean",
+              "gate numbers behind cdn.view"
+            ],
+            [
+              "advanced.folia-mode",
+              "auto | true | false",
+              "scheduler selection"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Messages",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Every string the plugin prints lives in messages.yml, including the frame block (width, border, title, subtitle, label, value, accent, footer, glyph, bullet). Editing it re-skins the chat panels and the console panels at once; /cdn reload messages applies it live."
+        },
+        {
+          "type": "paragraph",
+          "text": "messages.yml (frame)"
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "frame: width: 58 border: \"&8\" title: \"&d&l\" subtitle: \"&7\" label: \"&7\" value: \"&f\" accent: \"&b\" footer: \"&8\" glyph: \"◆\" bullet: \"▪\""
+        },
+        {
+          "type": "heading",
+          "text": "Troubleshooting"
+        },
+        {
+          "type": "paragraph",
+          "text": "The four things that actually go wrong."
+        },
+        {
+          "type": "heading",
+          "text": "Nothing appears at all",
+          "level": 3
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Numbers only appear for damage a player dealt - including a player’s arrows and other projectiles. A mob hitting you, fall damage or a fire tick is deliberately not a damage number, because those are not the hits this plugin is about.",
+            "Run /cdn backend: if it reports no active renderer on an old server, install the Legacy jar.",
+            "Run /cdn stats: animation ticks that stay at 0 while damage lands means no display was ever created - check general.enabled and general.disabled-worlds.",
+            "Check that the victim kind is enabled under general.entities.",
+            "Run /cdn test: it renders a display with no damage involved, which separates a rendering problem from an event problem."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Numbers appear but never move or fade",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Fade and per-entity scale need a text display. The legacy jar positions and drifts numbers but cannot fade them; on a modern server with the legacy jar installed, that is the whole explanation - switch to the modern jar."
+        },
+        {
+          "type": "heading",
+          "text": "Numbers look noisy on a farm",
+          "level": 3
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Raise merge-system.merge-window-ms so rapid hits fold into one number.",
+            "Lower general.max-active-displays and performance.max-per-player.",
+            "Disable the particle effects you do not want, or particles.enabled entirely."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "The plugin disables itself with a message about the jar",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "That is the version guard doing its job: the modern jar will not run on a server older than 1.20.2. Install the Legacy jar and restart."
+        },
+        {
+          "type": "paragraph",
+          "text": "Info For anything else, /cdn debug on then /cdn test logs a line per packet sent, and that log is what a bug report needs."
+        },
+        {
+          "type": "heading",
+          "text": "Migrating from 0.2.x"
+        },
+        {
+          "type": "paragraph",
+          "text": "What changed, and what to do with your old config."
+        },
+        {
+          "type": "paragraph",
+          "text": "1.0.0 replaces the fixed-location renderer with an entity-anchored one, makes the animation config real, and splits the single jar into modern and legacy builds. An old config still loads: every key it used exists, and new keys take their defaults."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Two jars now. Install the one matching your server version and delete the old single jar.",
+            "Animation values now affect rendering. The old animation block was inert, so defaults may look different from what you were used to.",
+            "The hard version ceiling is gone: the old build was pinned to api-version 26.3 only.",
+            "Style profiles, /cdn style and /cdn toggle are new; nothing you had configured needs to change."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Note If you edited messages.yml, keep your file: 1.0.0 adds the frame block but never overwrites an existing messages.yml, and the old label keys are still read."
+        }
+      ]
+    },
+    {
+      "slug": "examples",
+      "title": "Examples",
+      "summary": "Copy-paste recipes for the things people actually configure: the two jars, the animation curve, keeping numbers on the mob, surviving a mob farm, and handing a rank its own style.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Copy-paste recipes for the things people actually configure: the two jars, the animation curve, keeping numbers on the mob, surviving a mob farm, and handing a rank its own style."
+        },
+        {
+          "type": "heading",
+          "text": "Install the right jar"
+        },
+        {
+          "type": "paragraph",
+          "text": "Two jars, one plugin. Modern for 1.20.2 and newer, legacy for everything back to 1.17."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "plugins/ PacketEvents-2.14.0.jar CustomDamageNumbers-1.0.0.jar # 1.20.2 - 26.x # or CustomDamageNumbers-Legacy-1.0.0.jar # 1.17.x - 1.20.1 # verify what actually loaded\n/cdn version\n/cdn backend"
+        },
+        {
+          "type": "heading",
+          "text": "Tune the animation"
+        },
+        {
+          "type": "paragraph",
+          "text": "Every value is live. Edit, reload, and the next hit uses the new curve - no restart."
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "animation: duration-ticks: 30 rise-ticks: 10 vertical-speed: 0.08 horizontal-randomness: 0.20 scale-animation: true start-scale: 1.3 end-scale: 0.8 fade-out: true fade-start: 0.6 bounce: true bounce-strength: 0.35 rotation: false random-offset: true spawn-spread: 0.20 # /cdn reload"
+        },
+        {
+          "type": "heading",
+          "text": "Keep numbers on the mob"
+        },
+        {
+          "type": "paragraph",
+          "text": "follow-entity anchors the number to the victim; follow-smoothing removes the jitter when the target is moving fast."
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "animation: follow-entity: true # number travels with the damaged entity anchor-height: 1.8 # above the entity's feet follow-smoothing: 0.35 # 0 = snap each tick, higher = softer # see it: /cdn test, then hit a mob and watch it move"
+        },
+        {
+          "type": "heading",
+          "text": "Stop a farm from flooding the screen"
+        },
+        {
+          "type": "paragraph",
+          "text": "Merging folds rapid hits into one growing number; the caps protect the server if a farm gets out of hand."
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "merge-system: enabled: true merge-window-ms: 150 max-merged-damage: 9999 same-attacker-only: true general: max-active-displays: 2000 performance: max-per-player: 50 animation-interval: 1 # raise to 2 on very busy servers"
+        },
+        {
+          "type": "heading",
+          "text": "Give a rank its own style"
+        },
+        {
+          "type": "paragraph",
+          "text": "Style profiles override individual styles. Hand one out with a permission instead of editing config per player."
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "style-profiles: fortnite: critical: format: \"{damage}\" color: \"#FFFF00\" mmo: normal: format: \"{damage} DMG\" critical: format: \"{damage} CRIT\" color: \"#FF5555\" # then, in LuckPerms:\n# /lp group vip permission set cdn.style.mmo true\n# and the player runs:\n# /cdn style mmo"
+        },
+        {
+          "type": "heading",
+          "text": "Custom colours and formats"
+        },
+        {
+          "type": "paragraph",
+          "text": "A colour inside the format wins; the color setting is the default when the format does not set one. Hex, MiniMessage names and legacy codes all work."
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "styles: normal: enabled: true format: \"{damage}\" color: \"#FFFFFF\" bold: true shadow: true # modern jar only critical: enabled: true format: \"✧ {damage}\" color: \"#FF3333\" fire: enabled: true format: \"🔥 {damage}\" color: \"#FF9900\" healing: enabled: true format: \"+{damage}\" color: \"#00FF99\""
+        },
+        {
+          "type": "heading",
+          "text": "Let players turn it off"
+        },
+        {
+          "type": "paragraph",
+          "text": "Numbers are cosmetic; a player who finds them noisy should be able to opt out without opening a ticket."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "/cdn toggle # flip your own numbers\n/cdn toggle off # unambiguous\n/cdn toggle off Steve # staff, with cdn.toggle.others # how many opted out? it is on the statistics panel\n/cdn stats"
+        },
+        {
+          "type": "heading",
+          "text": "Test without hitting anything"
+        },
+        {
+          "type": "paragraph",
+          "text": "A test display exercises the whole pipeline - backend, animation, viewers - with no damage event involved."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "/cdn test # one default display\n/cdn test critical 25 # a critical style, value 25\n/cdn test fire # a specific style /cdn debug on # log every packet while you poke at it\n/cdn clear # wipe the live displays immediately"
+        },
+        {
+          "type": "heading",
+          "text": "Where to go next"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "The full config reference - every key and its default.",
+            "Troubleshooting - nothing appears, nothing moves, and the jar guard.",
+            "Performance and memory - what the audit measured."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "license",
+      "title": "License",
+      "summary": "CustomDamageNumbers is released under the Apache License 2.0 with the Commons Clause. In plain terms: the plugin is free for almost everything. The one thing you cannot do is sell the plugin itself.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "CustomDamageNumbers is released under the Apache License 2.0 with the Commons Clause. In plain terms: the plugin is free for almost everything. The one thing you cannot do is sell the plugin itself."
+        },
+        {
+          "type": "heading",
+          "text": "What you can do"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Run it on any server, public or private, free or paid, at any scale, forever.",
+            "Fork it, modify it, and ship your changes under the same license.",
+            "Build a server, a network or a community on top of it.",
+            "Bundle it into a modpack or a server distribution, as long as the notices stay."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "What you cannot do"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Sell the plugin itself: offering CustomDamageNumbers (or a fork of it) as a paid product.",
+            "Charge for a product or service whose value comes entirely or substantially from the functionality of the plugin. That is the Commons Clause, and it is the only restriction.",
+            "Use PotenFYR Studios names, logos or project branding in ways that imply endorsement. See NOTICE.md (https://github.com/PotenFYR-Studios/CustomDamageNumbers/blob/master/NOTICE.md) for trademark ownership, including Minecraft and Mojang."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Keep the notices"
+        },
+        {
+          "type": "paragraph",
+          "text": "Copies and substantial extracts must carry the Apache-2.0 license text and the Commons Clause notice. That attribution line is the whole catch; keep it and you are fine."
+        },
+        {
+          "type": "heading",
+          "text": "The document that rules"
+        },
+        {
+          "type": "paragraph",
+          "text": "This page is a summary for humans, not legal advice. The LICENSE file in the repo (https://github.com/PotenFYR-Studios/CustomDamageNumbers/blob/master/LICENSE) is the authoritative document; where this page and the LICENSE disagree, the LICENSE wins."
+        }
+      ]
+    },
+    {
+      "slug": "project-reference",
+      "title": "CustomDamageNumbers reference",
+      "summary": "Custom damage numbers, animated and packet-only, for your Minecraft server. Critical hits pop in hand-tuned styles, hits merge into cleaner stacks, numbers follow entities, and players can tune their own display - all carried over vanilla packets so no client mod is required.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Custom damage numbers, animated and packet-only, for your Minecraft server. Critical hits pop in hand-tuned styles, hits merge into cleaner stacks, numbers follow entities, and players can tune their own display - all carried over vanilla packets so no client mod is required."
+        },
+        {
+          "type": "heading",
+          "text": "What it does"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Animated damage indicators - clean numbers with configurable fonts, colors, shapes and per-type styling (normal, critical, fire, explosive, magic).",
+            "Hit merging - multiple rapid hits on the same target merge into one readable number instead of an unreadable number storm.",
+            "Entity-following animations - numbers ride the target so the display tracks the hit cleanly.",
+            "Style profiles - named styles players or admins can switch (/cdn style <player> <profile|default>), plus per-player toggles.",
+            "Packet-only - uses vanilla display entities and packets, so the vanilla client renders everything with no resource pack and no client mod."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Getting started"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Drop the jar into plugins/ (Paper/Spigot) and restart.",
+            "Run /cdn stats to see active counters and viewer slots, /cdn test <type> <amount> to preview a display.",
+            "Tune the generated config: styles per damage type, merge window, animation lifetime, and the per-player default.",
+            "grant or revoke the style permission from your permission plugin for player choice."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "The deep dive"
+        },
+        {
+          "type": "paragraph",
+          "text": "The docs page in the sidebar documents every config key style-by-style, the examples page shows ready-made profiles (PvP numbers, event champions, MMO crits) and the license page covers what you may do with the jar."
+        },
+        {
+          "type": "heading",
+          "text": "Links"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Source: github.com/PotenFYR-Studios/CustomDamageNumbers (https://github.com/PotenFYR-Studios/CustomDamageNumbers)",
+            "Releases: github.com/PotenFYR-Studios/CustomDamageNumbers/releases (https://github.com/PotenFYR-Studios/CustomDamageNumbers/releases)"
+          ]
+        }
+      ]
     }
   ],
   "logo": "assets/logo.png"
